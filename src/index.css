@@ -93,6 +93,16 @@ input, select {
   font: inherit;
 }
 
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-outer-spin-button, input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .field-row select {
   width: 110px;
 }
@@ -168,6 +178,8 @@ input:focus-visible, select:focus-visible, .btn:focus-visible {
 .result dd {
   margin: 0;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .result-primary dd {
@@ -175,8 +187,38 @@ input:focus-visible, select:focus-visible, .btn:focus-visible {
   font-size: 1.4rem;
 }
 
+.results-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.results-note {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 @media (max-width: 640px) {
+  .container {
+    padding: 16px 12px 32px;
+  }
+
   .layout {
     grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .actions .btn {
+    flex: 1;
+  }
+
+  .result-primary dd {
+    font-size: 1.25rem;
   }
 }

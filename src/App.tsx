@@ -69,8 +69,14 @@ function App() {
           onReset={handleReset}
         />
 
-        <section className="panel" aria-labelledby="results-title">
+        <section className="panel" aria-labelledby="results-title" aria-live="polite">
           <h2 className="panel-title" id="results-title">Repayment summary</h2>
+          {!result && (
+            <p className="results-hint">
+              Enter valid loan details to see your EMI.
+            </p>
+          )}
+
           <dl className="results">
             <div className="result result-primary">
               <dt>Monthly EMI</dt>
@@ -85,6 +91,13 @@ function App() {
               <dd>{result ? formatCurrency(result.totalAmount) : '–'}</dd>
             </div>
           </dl>
+
+          {result && (
+            <p className="results-note">
+              Principal {formatCurrency(Number(values.amount))} over{' '}
+              {tenureMonths} months at {Number(values.rate)}% per year.
+            </p>
+          )}
         </section>
       </div>
     </main>
