@@ -6,3 +6,9 @@ export interface LoanFormValues {
   tenure: string;
   tenureUnit: TenureUnit;
 }
+
+export interface EmiResult {
+  monthlyEmi: number;
+  totalInterest: number;
+  totalAmount: number;
+}

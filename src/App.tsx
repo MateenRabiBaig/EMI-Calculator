@@ -2,6 +2,8 @@
 import type { ChangeEvent } from 'react';
 import LoanForm from './components/LoanForm';
 import type { LoanFormValues } from './types';
+import { calculateEmi } from './utils/emi';
+import { formatCurrency } from './utils/format';
 
 const initialValues: LoanFormValues = {
   amount: '',
@@ -12,6 +14,12 @@ const initialValues: LoanFormValues = {
 
 function App() {
   const [values, setValues] = useState<LoanFormValues>(initialValues);
+  const principal = Number(values.amount);
+  const annualRate = Number(values.rate);
+  const tenureValue = Number(values.tenure);
+  const tenureMonths = values.tenureUnit === 'years' ? tenureValue * 12 : tenureValue;
+  const hasUsableInputs = values.amount !== '' && values.rate !== '' && values.tenure !== '' && principal > 0 && annualRate >= 0 && tenureMonths > 0;
+  const result = hasUsableInputs ? calculateEmi(principal, annualRate, tenureMonths) : null;
 
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
@@ -41,15 +49,15 @@ function App() {
           <dl className="results">
             <div className="result result-primary">
               <dt>Monthly EMI</dt>
-              <dd>–</dd>
+              <dd>{result ? formatCurrency(result.monthlyEmi) : '–'}</dd>
             </div>
             <div className="result">
               <dt>Total interest payable</dt>
-              <dd>–</dd>
+              <dd>{result ? formatCurrency(result.totalInterest) : '–'}</dd>
             </div>
             <div className="result">
               <dt>Total amount payable</dt>
-              <dd>–</dd>
+              <dd>{result ? formatCurrency(result.totalAmount) : '–'}</dd>
             </div>
           </dl>
         </section>
