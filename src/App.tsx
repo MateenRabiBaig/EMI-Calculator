@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import type { ChangeEvent, FocusEvent, FormEvent } from 'react';
 import LoanForm from './components/LoanForm';
-import type { FieldName, FormErrors, LoanFormValues } from './types';
+import type { EmiResult, FieldName, FormErrors, LoanFormValues } from './types';
 import { calculateEmi } from './utils/emi';
 import { formatCurrency } from './utils/format';
 import { validateLoanForm } from './utils/validation';
@@ -18,10 +18,22 @@ const fieldNames: FieldName[] = ['amount', 'rate', 'tenure'];
 function App() {
   const [values, setValues] = useState<LoanFormValues>(initialValues);
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+  const [result, setResult] = useState<EmiResult | null>(null);
+  const errors = validateLoanForm(values);
+  const isValid = Object.keys(errors).length === 0;
+  const tenureMonths = values.tenureUnit === 'years' ? Number(values.tenure) * 12 : Number(values.tenure);
+  const visibleErrors: FormErrors = {};
+
+  for (const name of fieldNames) {
+    if (touched[name] && errors[name]) {
+      visibleErrors[name] = errors[name];
+    }
+  }
 
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
+    setResult(null);
   }
 
   function handleBlur(e: FocusEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -34,23 +46,20 @@ function App() {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setTouched({ amount: true, rate: true, tenure: true });
+
+    if (isValid) {
+      setResult(calculateEmi(Number(values.amount), Number(values.rate), tenureMonths));
+    }
+    else {
+      setResult(null);
+    }
   }
 
   function handleReset() {
     setValues(initialValues);
     setTouched({});
+    setResult(null);
   }
-
-  const errors = validateLoanForm(values);
-  const isValid = Object.keys(errors).length === 0;
-  const visibleErrors: FormErrors = {};
-  for (const name of fieldNames) {
-    if (touched[name] && errors[name]) {
-      visibleErrors[name] = errors[name];
-    }
-  }
-  const tenureMonths = values.tenureUnit === 'years' ? Number(values.tenure) * 12 : Number(values.tenure);
-  const result = isValid ? calculateEmi(Number(values.amount), Number(values.rate), tenureMonths) : null;
 
   return (
     <main className="container">
@@ -71,9 +80,10 @@ function App() {
 
         <section className="panel" aria-labelledby="results-title" aria-live="polite">
           <h2 className="panel-title" id="results-title">Repayment summary</h2>
+
           {!result && (
             <p className="results-hint">
-              Enter valid loan details to see your EMI.
+              Enter your loan details and click Calculate.
             </p>
           )}
 
