@@ -1,15 +1,18 @@
-import type { ChangeEvent } from 'react';
-import type { LoanFormValues } from '../types';
+import type { ChangeEvent, FormEvent, FocusEvent } from 'react';
+import type { FormErrors, LoanFormValues } from '../types';
 
 interface LoanFormProps {
   values: LoanFormValues;
+  errors: FormErrors;
   onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  onBlur: (e: FocusEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   onReset: () => void;
 }
 
-function LoanForm({ values, onChange, onReset }: LoanFormProps) {
+function LoanForm({ values, errors, onChange, onBlur, onSubmit, onReset }: LoanFormProps) {
   return (
-    <form className="panel" onSubmit={(e) => e.preventDefault()} noValidate>
+    <form className="panel" onSubmit={onSubmit} noValidate>
       <h2 className="panel-title">Loan details</h2>
 
       <div className="field">
@@ -23,7 +26,15 @@ function LoanForm({ values, onChange, onReset }: LoanFormProps) {
           placeholder="e.g. 500000"
           value={values.amount}
           onChange={onChange}
+          onBlur={onBlur}
+          aria-invalid={errors.amount ? true : undefined}
+          aria-describedby={errors.amount ? 'amount-error' : undefined}
         />
+        {errors.amount && (
+          <p className="field-error" id="amount-error">
+            {errors.amount}
+          </p>
+        )}
       </div>
 
       <div className="field">
@@ -38,7 +49,15 @@ function LoanForm({ values, onChange, onReset }: LoanFormProps) {
           placeholder="e.g. 8.5"
           value={values.rate}
           onChange={onChange}
+          onBlur={onBlur}
+          aria-invalid={errors.rate ? true : undefined}
+          aria-describedby={errors.rate ? 'rate-error' : undefined}
         />
+        {errors.rate && (
+          <p className="field-error" id="rate-error">
+            {errors.rate}
+          </p>
+        )}
       </div>
 
       <div className="field">
@@ -54,12 +73,26 @@ function LoanForm({ values, onChange, onReset }: LoanFormProps) {
             placeholder="e.g. 5"
             value={values.tenure}
             onChange={onChange}
+            onBlur={onBlur}
+            aria-invalid={errors.tenure ? true : undefined}
+            aria-describedby={errors.tenure ? 'tenure-error' : undefined}
           />
-          <select id="tenureUnit" name="tenureUnit" aria-label="Tenure unit" value={values.tenureUnit} onChange={onChange}>
+          <select
+            id="tenureUnit"
+            name="tenureUnit"
+            aria-label="Tenure unit"
+            value={values.tenureUnit}
+            onChange={onChange}
+          >
             <option value="years">Years</option>
             <option value="months">Months</option>
           </select>
         </div>
+        {errors.tenure && (
+          <p className="field-error" id="tenure-error">
+            {errors.tenure}
+          </p>
+        )}
       </div>
 
       <div className="actions">

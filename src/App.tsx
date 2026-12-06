@@ -1,9 +1,10 @@
 ﻿import { useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, FocusEvent, FormEvent } from 'react';
 import LoanForm from './components/LoanForm';
-import type { LoanFormValues } from './types';
+import type { FieldName, FormErrors, LoanFormValues } from './types';
 import { calculateEmi } from './utils/emi';
 import { formatCurrency } from './utils/format';
+import { validateLoanForm } from './utils/validation';
 
 const initialValues: LoanFormValues = {
   amount: '',
@@ -12,23 +13,44 @@ const initialValues: LoanFormValues = {
   tenureUnit: 'years',
 };
 
+const fieldNames: FieldName[] = ['amount', 'rate', 'tenure'];
+
 function App() {
   const [values, setValues] = useState<LoanFormValues>(initialValues);
-  const principal = Number(values.amount);
-  const annualRate = Number(values.rate);
-  const tenureValue = Number(values.tenure);
-  const tenureMonths = values.tenureUnit === 'years' ? tenureValue * 12 : tenureValue;
-  const hasUsableInputs = values.amount !== '' && values.rate !== '' && values.tenure !== '' && principal > 0 && annualRate >= 0 && tenureMonths > 0;
-  const result = hasUsableInputs ? calculateEmi(principal, annualRate, tenureMonths) : null;
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
 
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
   }
 
+  function handleBlur(e: FocusEvent<HTMLInputElement | HTMLSelectElement>) {
+    const name = e.target.name as FieldName;
+    if (fieldNames.includes(name)) {
+      setTouched((prev) => ({ ...prev, [name]: true }));
+    }
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setTouched({ amount: true, rate: true, tenure: true });
+  }
+
   function handleReset() {
     setValues(initialValues);
+    setTouched({});
   }
+
+  const errors = validateLoanForm(values);
+  const isValid = Object.keys(errors).length === 0;
+  const visibleErrors: FormErrors = {};
+  for (const name of fieldNames) {
+    if (touched[name] && errors[name]) {
+      visibleErrors[name] = errors[name];
+    }
+  }
+  const tenureMonths = values.tenureUnit === 'years' ? Number(values.tenure) * 12 : Number(values.tenure);
+  const result = isValid ? calculateEmi(Number(values.amount), Number(values.rate), tenureMonths) : null;
 
   return (
     <main className="container">
@@ -40,7 +62,10 @@ function App() {
       <div className="layout">
         <LoanForm
           values={values}
+          errors={visibleErrors}
           onChange={handleChange}
+          onBlur={handleBlur}
+          onSubmit={handleSubmit}
           onReset={handleReset}
         />
 

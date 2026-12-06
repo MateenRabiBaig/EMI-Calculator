@@ -12,3 +12,6 @@ export interface EmiResult {
   totalInterest: number;
   totalAmount: number;
 }
+
+export type FieldName = 'amount' | 'rate' | 'tenure';
+export type FormErrors = Partial<Record<FieldName, string>>;
