@@ -39,6 +39,13 @@ describe('calculateEmi', () => {
     expect(result.monthlyEmi).toBeGreaterThan(500000 / 60);
   });
 
+  it('calculates a positive rate too small to change 1 in floating-point arithmetic', () => {
+    const result = calculateEmi(500000, 1e-14, 60);
+    expect(result.monthlyEmi).toBeCloseTo(500000 / 60, 8);
+    expect(result.totalInterest).toBeCloseTo(0, 8);
+    expect(result.totalAmount).toBeCloseTo(500000, 8);
+  });
+
   it('stays finite at the maximum allowed inputs', () => {
     const result = calculateEmi(1_00_00_00_000, 50, 360);
     expect(Number.isFinite(result.monthlyEmi)).toBe(true);
