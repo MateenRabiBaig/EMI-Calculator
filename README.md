@@ -2,6 +2,8 @@
 
 This is a responsive Loan EMI calculator made with React. You can input the loan amount, annual interest rate, and loan term to find out your monthly EMI, the total interest you'll pay, and the total amount you need to repay.
 
+![Loan EMI Calculator screenshot](docs/screenshot.png)
+
 Features include:
 *   It calculates your monthly EMI, the total interest, and the total amount due.
 *   You can enter the loan term in either years or months.
@@ -59,18 +61,20 @@ Available commands:
 *   `npm test`: Runs the unit tests.
 
 The project structure is organized like this:
+```
 src/
 ├── components/
-│   └── LoanForm.tsx      # Contains the form fields, error messages, and buttons
+│   └── LoanForm.tsx      # Form fields, error messages, buttons
 ├── utils/
-│   ├── emi.ts            # Handles EMI calculations (this is a pure function)
-│   ├── format.ts         # Formats numbers as INR currency
-│   ├── validation.ts     # Contains the form validation rules
-│   ├── emi.test.ts       # Tests for the EMI calculation logic
-│   └── validation.test.ts # Tests for the validation logic
-├── App.tsx               # Manages the application's state, layout, and displays results
-├── types.ts              # Defines shared data types
-├── index.css             # Global styling rules
-└── main.tsx              # The main starting point of the application
+│   ├── emi.ts            # EMI calculation (pure function)
+│   ├── format.ts         # INR currency formatter
+│   ├── validation.ts     # Form validation rules
+│   ├── emi.test.ts
+│   └── validation.test.ts
+├── App.tsx               # State, layout, results panel
+├── types.ts              # Shared types
+├── index.css             # Global styles
+└── main.tsx              # Entry point
+```
 
 The calculation and validation code is kept in the `utils/` folder. This separation from the user interface allows for easier testing without needing to render anything on the screen.
